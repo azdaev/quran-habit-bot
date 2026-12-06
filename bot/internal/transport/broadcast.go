@@ -71,7 +71,6 @@ func (h *Handler) handleBroadcastText(ctx context.Context, update tgbotapi.Updat
 		return nil
 	}
 
-	// TODO: validate text length (Telegram limit is 4096 chars) and add session TTL expiration
 	text := update.Message.Text
 	session.Text = text
 

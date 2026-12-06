@@ -6,9 +6,9 @@ import (
 	"strings"
 	"unicode"
 
-	"quran-habit-backend/internal/middleware"
-	"quran-habit-backend/internal/models"
-	"quran-habit-backend/internal/services"
+	"github.com/azdaev/quran-habit-bot/backend/internal/middleware"
+	"github.com/azdaev/quran-habit-bot/backend/internal/models"
+	"github.com/azdaev/quran-habit-bot/backend/internal/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"

@@ -114,7 +114,7 @@ func (h *Handler) Start() {
 
 	updates := h.bot.GetUpdatesChan(updateConfig)
 
-	// TODO: limit concurrency with a worker pool to avoid unbounded goroutine growth
+	// ponytail: one goroutine per update; add a worker pool if update bursts grow large.
 	for update := range updates {
 		go func(u tgbotapi.Update) {
 			if err := h.HandleUpdate(u); err != nil {

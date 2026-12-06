@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/azdaev/quran-habit-bot/backend/internal/middleware"
 	"github.com/azdaev/quran-habit-bot/readingday"
-	"quran-habit-backend/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"

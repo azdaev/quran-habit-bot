@@ -1,8 +1,7 @@
 # Build context is the REPOSITORY ROOT, not backend/. The backend module has a
 # `replace` onto the shared readingday module, which lives outside backend/ —
 # with a context scoped to backend/ that path is unreachable and `go mod
-# download` fails. Keep docker-compose, GH Actions and Coolify pointed at the
-# root.
+# download` fails. Keep docker-compose and GH Actions pointed at the root.
 #
 #   docker build -f backend/Dockerfile .
 

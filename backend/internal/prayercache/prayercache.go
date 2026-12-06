@@ -12,7 +12,7 @@ import (
 	"github.com/bradfitz/latlong"
 	"github.com/sirupsen/logrus"
 
-	redisclient "quran-habit-backend/internal/redis"
+	redisclient "github.com/azdaev/quran-habit-bot/backend/internal/redis"
 )
 
 // Location holds a lat/lng pair for warmup.

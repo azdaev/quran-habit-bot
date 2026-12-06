@@ -47,8 +47,6 @@ CREATE TABLE IF NOT EXISTS user_confirmed_read (
     pages_read      INT         NOT NULL DEFAULT 0
 );
 
--- Canonical city → coords + IANA timezone. tz is used to bucket reads by the
--- user's local day in streak/daily queries (mirrors prod migrations).
 -- A repaired day counts towards the streak like a real reading day; the pages
 -- themselves stay recorded on the day they were actually read.
 CREATE TABLE IF NOT EXISTS streak_repairs (
@@ -59,6 +57,8 @@ CREATE TABLE IF NOT EXISTS streak_repairs (
     CONSTRAINT unique_user_repaired_date UNIQUE (user_id, repaired_date)
 );
 
+-- Canonical city → coords + IANA timezone. tz is used to bucket reads by the
+-- user's local day in streak/daily queries (mirrors prod migrations).
 CREATE TABLE IF NOT EXISTS cities (
     name_normalized TEXT PRIMARY KEY,
     lat             DOUBLE PRECISION NOT NULL,
@@ -141,15 +141,4 @@ func NewTestDB(t *testing.T) *pgxpool.Pool {
 	}
 
 	return pool
-}
-
-// CleanTables truncates all test tables. Call at the start of each subtest that
-// needs a pristine state without spinning up a new container.
-func CleanTables(t *testing.T, pool *pgxpool.Pool) {
-	t.Helper()
-	_, err := pool.Exec(context.Background(),
-		`TRUNCATE users, user_confirmed_read, broadcast_tasks, prayer_tasks, mushaf_file_ids RESTART IDENTITY CASCADE`)
-	if err != nil {
-		t.Fatalf("testutil.CleanTables: %v", err)
-	}
 }

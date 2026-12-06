@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/azdaev/quran-habit-bot/internal/clients/backend"
@@ -206,13 +208,21 @@ func main() {
 	}
 	go apiHandler.StartAPIServer(apiPort)
 
+	// SIGTERM/SIGINT stop the jobs and close the update channel, so Start returns.
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
+	defer stop()
+	go func() {
+		<-ctx.Done()
+		bot.StopReceivingUpdates()
+	}()
+
 	// Start re-engagement job (runs daily at 10:00 AM)
-	ctx := context.Background()
 	go handler.RunReengagementJob(ctx, 10)
 
 	// Start weekly summary job (runs Sunday at 8 PM)
 	go handler.RunWeeklySummaryJob(ctx, time.Sunday, 20)
 
+	logger.Info("Bot started")
 	handler.Start()
-	logger.Info("Bot started...")
+	logger.Info("Bot stopped")
 }

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"quran-habit-backend/internal/prayercache"
+	"github.com/azdaev/quran-habit-bot/backend/internal/prayercache"
 )
 
 // NextPrayerOccurrence returns the first strictly future UTC occurrence of the

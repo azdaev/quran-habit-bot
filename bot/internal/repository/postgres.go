@@ -42,32 +42,6 @@ func (r *Repository) CreateUser(ctx context.Context, user *model.User) error {
 	return nil
 }
 
-func (r *Repository) UpdateUser(ctx context.Context, user *model.User) error {
-	query := `
-		UPDATE users
-		SET city = $1, last_page = $2, pages_per_prayer = $3, enabled_prayers_mask = $4, updated_at = NOW()
-		WHERE id = $5`
-
-	result, err := r.pool.Exec(
-		ctx,
-		query,
-		user.City,
-		user.LastPage,
-		user.PagesPerPrayer,
-		user.EnabledPrayersMask,
-		user.ID,
-	)
-	if err != nil {
-		return fmt.Errorf("failed to update user: %w", err)
-	}
-
-	if result.RowsAffected() == 0 {
-		return fmt.Errorf("user not found")
-	}
-
-	return nil
-}
-
 func (r *Repository) GetUserByID(ctx context.Context, id int64) (*model.User, error) {
 	var user model.User
 	query := `SELECT id, city, last_page, pages_per_prayer, language, is_active, enabled_prayers_mask, blocked_at, theme FROM users WHERE id = $1`
@@ -91,34 +65,6 @@ func (r *Repository) GetUserByID(ctx context.Context, id int64) (*model.User, er
 	}
 
 	return &user, nil
-}
-
-func (r *Repository) GetAllCities(ctx context.Context) ([]string, error) {
-	query := `
-		SELECT DISTINCT city
-		FROM users
-	`
-
-	rows, err := r.pool.Query(ctx, query)
-	if err != nil {
-		return nil, fmt.Errorf("failed to query unique cities: %w", err)
-	}
-	defer rows.Close()
-
-	var cities []string
-	for rows.Next() {
-		var city string
-		if err := rows.Scan(&city); err != nil {
-			return nil, fmt.Errorf("failed to scan city: %w", err)
-		}
-		cities = append(cities, city)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating city rows: %w", err)
-	}
-
-	return cities, nil
 }
 
 func (r *Repository) GetAllUsers(ctx context.Context) ([]*model.User, error) {
@@ -259,46 +205,6 @@ func (r *Repository) UpdateUserLastPage(ctx context.Context, id int64, lastPage 
 	return nil
 }
 
-func (r *Repository) UpdateUserPagesPerPrayer(ctx context.Context, id int64, pagesPerPrayer int) error {
-	if pagesPerPrayer < reading.MinPagesPerPrayer || pagesPerPrayer > reading.MaxPagesPerPrayer {
-		return fmt.Errorf("invalid pages per prayer: must be between %d and %d", reading.MinPagesPerPrayer, reading.MaxPagesPerPrayer)
-	}
-
-	query := `
-		UPDATE users
-		SET pages_per_prayer = $1, updated_at = NOW()
-		WHERE id = $2`
-
-	result, err := r.pool.Exec(ctx, query, pagesPerPrayer, id)
-	if err != nil {
-		return fmt.Errorf("failed to update user pages per prayer: %w", err)
-	}
-
-	if result.RowsAffected() == 0 {
-		return fmt.Errorf("user not found")
-	}
-
-	return nil
-}
-
-func (r *Repository) IncrementLastPage(ctx context.Context, id int64) error {
-	query := fmt.Sprintf(`
-		UPDATE users
-		SET last_page = CASE
-			WHEN last_page + pages_per_prayer > %d THEN 1
-			ELSE last_page + pages_per_prayer
-		END,
-		updated_at = NOW()
-		WHERE id = $1`, reading.MaxPageNumber)
-
-	_, err := r.pool.Exec(ctx, query, id)
-	if err != nil {
-		return fmt.Errorf("failed to increment last page: %w", err)
-	}
-
-	return nil
-}
-
 // IncrementLastPageBy advances the reading position by n and returns the new
 // position plus whether that advance completed a khatm.
 //
@@ -345,24 +251,6 @@ func (r *Repository) IncrementLastPageBy(ctx context.Context, id int64, n int) (
 	}
 
 	return newLastPage, khatmCompleted, nil
-}
-
-func (r *Repository) UpdateUserLanguage(ctx context.Context, id int64, language string) error {
-	query := `
-		UPDATE users
-		SET language = $1, updated_at = NOW()
-		WHERE id = $2`
-
-	result, err := r.pool.Exec(ctx, query, language, id)
-	if err != nil {
-		return fmt.Errorf("failed to update user language: %w", err)
-	}
-
-	if result.RowsAffected() == 0 {
-		return fmt.Errorf("user not found")
-	}
-
-	return nil
 }
 
 func (r *Repository) TrackReading(ctx context.Context, userID int64, pagesReceived int, pagesRead int) error {
@@ -446,162 +334,6 @@ func (r *Repository) GetReadingSummary(ctx context.Context, userID int64) (*read
 		TodayPagesRead:  todayPagesRead,
 		WeeklyPagesRead: weeklyPagesRead,
 	}, nil
-}
-
-func (r *Repository) UsersByCity(ctx context.Context) (map[string][]*model.User, error) {
-	query := `
-		SELECT id, city, last_page, pages_per_prayer, language, is_active, enabled_prayers_mask, blocked_at
-		FROM users
-		WHERE blocked_at IS NULL AND city IS NOT NULL AND city != ''
-		ORDER BY city`
-
-	rows, err := r.pool.Query(ctx, query)
-	if err != nil {
-		return nil, fmt.Errorf("failed to query users by city: %w", err)
-	}
-	defer rows.Close()
-
-	usersByCity := make(map[string][]*model.User)
-	for rows.Next() {
-		var user model.User
-		if err := rows.Scan(&user.ID, &user.City, &user.LastPage, &user.PagesPerPrayer, &user.Language, &user.IsActive, &user.EnabledPrayersMask, &user.BlockedAt); err != nil {
-			return nil, fmt.Errorf("failed to scan user: %w", err)
-		}
-		usersByCity[user.City] = append(usersByCity[user.City], &user)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating user rows: %w", err)
-	}
-
-	return usersByCity, nil
-}
-
-func (r *Repository) CreatePrayerTasks(ctx context.Context, tasks []*model.PrayerTask) error {
-	if len(tasks) == 0 {
-		return nil
-	}
-
-	query := `
-		INSERT INTO prayer_tasks (user_id, scheduled_time, prayer_name, status, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6)
-		ON CONFLICT (user_id, scheduled_time, prayer_name) DO NOTHING`
-
-	batch := &pgx.Batch{}
-	for _, task := range tasks {
-		batch.Queue(query, task.UserID, task.ScheduledTime, task.PrayerName, task.Status, task.CreatedAt, task.UpdatedAt)
-	}
-
-	br := r.pool.SendBatch(ctx, batch)
-	defer func() {
-		_ = br.Close()
-	}()
-
-	for i := 0; i < len(tasks); i++ {
-		_, err := br.Exec()
-		if err != nil {
-			return fmt.Errorf("failed to execute batch insert for task %d: %w", i, err)
-		}
-	}
-
-	return nil
-}
-
-func (r *Repository) GetPendingTasks(ctx context.Context, limit int) ([]*model.PrayerTask, error) {
-	query := `
-		SELECT id, user_id, scheduled_time, prayer_name, status, created_at, updated_at, attempts, error_message
-		FROM prayer_tasks
-		WHERE status = $1 AND scheduled_time <= NOW()
-		ORDER BY scheduled_time
-		LIMIT $2`
-
-	rows, err := r.pool.Query(ctx, query, model.PrayerTaskStatusPending, limit)
-	if err != nil {
-		return nil, fmt.Errorf("failed to query pending tasks: %w", err)
-	}
-	defer rows.Close()
-
-	var tasks []*model.PrayerTask
-	for rows.Next() {
-		var task model.PrayerTask
-		if err := rows.Scan(&task.ID, &task.UserID, &task.ScheduledTime, &task.PrayerName, &task.Status, &task.CreatedAt, &task.UpdatedAt, &task.Attempts, &task.ErrorMessage); err != nil {
-			return nil, fmt.Errorf("failed to scan task: %w", err)
-		}
-		tasks = append(tasks, &task)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating task rows: %w", err)
-	}
-
-	return tasks, nil
-}
-
-func (r *Repository) UpdateTask(ctx context.Context, taskID int64, status model.PrayerTaskStatus, scheduledTime *time.Time, errorMsg *string, attempts int) error {
-	query := `
-		UPDATE prayer_tasks
-		SET status = $1, scheduled_time = COALESCE($2, scheduled_time), error_message = $3, attempts = $4, updated_at = NOW()
-		WHERE id = $5`
-
-	result, err := r.pool.Exec(ctx, query, status, scheduledTime, errorMsg, attempts, taskID)
-	if err != nil {
-		return fmt.Errorf("failed to update task: %w", err)
-	}
-
-	if result.RowsAffected() == 0 {
-		return fmt.Errorf("task not found")
-	}
-
-	return nil
-}
-
-func (r *Repository) DeleteCompletedTasks(ctx context.Context, before time.Time) error {
-	query := `
-		DELETE FROM prayer_tasks
-		WHERE status IN ($1, $2, $3) AND updated_at < $4`
-
-	_, err := r.pool.Exec(ctx, query, model.PrayerTaskStatusCompleted, model.PrayerTaskStatusFailed, model.PrayerTaskStatusCancelled, before)
-	if err != nil {
-		return fmt.Errorf("failed to delete completed tasks: %w", err)
-	}
-
-	return nil
-}
-
-func (r *Repository) DeleteUserPendingTasks(ctx context.Context, userID int64) error {
-	query := `
-		DELETE FROM prayer_tasks
-		WHERE user_id = $1 AND status = $2 AND scheduled_time > NOW()`
-
-	result, err := r.pool.Exec(ctx, query, userID, model.PrayerTaskStatusPending)
-	if err != nil {
-		return fmt.Errorf("failed to delete user pending tasks: %w", err)
-	}
-
-	rowsAffected := result.RowsAffected()
-	if rowsAffected > 0 {
-		r.log.Debugf("Deleted %d pending tasks for user %d", rowsAffected, userID)
-	}
-
-	return nil
-}
-
-func (r *Repository) UpdateUserEnabledPrayers(ctx context.Context, id int64, mask int) error {
-	query := `
-		UPDATE users
-		SET enabled_prayers_mask = $1, updated_at = NOW()
-		WHERE id = $2`
-
-	result, err := r.pool.Exec(ctx, query, mask, id)
-	if err != nil {
-		return fmt.Errorf("failed to update user enabled prayers: %w", err)
-	}
-
-	if result.RowsAffected() == 0 {
-		return fmt.Errorf("user not found")
-	}
-
-	return nil
 }
 
 func (r *Repository) CompleteOnboarding(ctx context.Context, id int64, language, city string, lastPage int) error {
@@ -868,7 +600,7 @@ func (r *Repository) SaveFileID(ctx context.Context, pageNumber int, fileID stri
 	return nil
 }
 
-// ResetUserSettings resets user to gentle settings (1 page, 3 prayers)
+// ResetUserSettings sets the user's pages per prayer and prayer mask.
 func (r *Repository) ResetUserSettings(ctx context.Context, userID int64, pagesPerPrayer int, prayersMask int) error {
 	query := `
 		UPDATE users

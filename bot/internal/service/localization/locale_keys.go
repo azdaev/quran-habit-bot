@@ -1,7 +1,5 @@
 package localization
 
-import "fmt"
-
 // Language represents supported languages
 type Language string
 
@@ -36,16 +34,6 @@ func GetRussianPluralForm(number int, form1, form2, form5 string) string {
 
 	// For all other cases
 	return form5
-}
-
-// FormatMessageWithRussianPlurals formats a message with Russian plural forms
-// It replaces placeholders with the correct plural forms based on the numbers
-func FormatMessageWithRussianPlurals(message string, pagesCount int, daysCount int) string {
-	pagesWord := GetRussianPluralForm(pagesCount, "страница", "страницы", "страниц")
-	daysWord := GetRussianPluralForm(daysCount, "день", "дня", "дней")
-
-	// Replace placeholders with numbers and correct word forms
-	return fmt.Sprintf(message, pagesCount, pagesWord, daysCount, daysWord)
 }
 
 // Locale keys as constants for type safety and IDE autocompletion

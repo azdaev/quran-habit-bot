@@ -3,7 +3,7 @@ package handlers
 import (
 	"context"
 
-	"quran-habit-backend/internal/models"
+	"github.com/azdaev/quran-habit-bot/backend/internal/models"
 )
 
 // TaskManager abstracts prayer task scheduling. *producer.Producer implements this.

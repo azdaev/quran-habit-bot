@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"quran-habit-backend/internal/clients"
+	"github.com/azdaev/quran-habit-bot/backend/internal/clients"
 
 	"github.com/sirupsen/logrus"
 )

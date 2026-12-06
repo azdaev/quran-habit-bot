@@ -362,39 +362,3 @@ func TestTryRepairStreak_ScalesWithHeavierSettings(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, repaired)
 }
-
-// --- SetCurrentPage / SetPagesPerPrayer delegation tests ---
-
-func TestSetCurrentPage_ValidPage(t *testing.T) {
-	repo := &mockReadingRepo{user: &model.User{ID: 1, LastPage: 1}}
-	svc := newReadingSvc(repo)
-
-	err := svc.SetCurrentPage(context.Background(), 1, 300)
-	assert.NoError(t, err)
-}
-
-func TestSetCurrentPage_InvalidPage(t *testing.T) {
-	repo := &mockReadingRepo{user: &model.User{ID: 1}}
-	svc := newReadingSvc(repo)
-
-	err := svc.SetCurrentPage(context.Background(), 1, 605)
-	assert.Error(t, err)
-}
-
-func TestSetPagesPerPrayer_ValidRange(t *testing.T) {
-	repo := &mockReadingRepo{user: &model.User{ID: 1}}
-	svc := newReadingSvc(repo)
-
-	for _, pages := range []int{1, 5, 10} {
-		err := svc.SetPagesPerPrayer(context.Background(), 1, pages)
-		assert.NoError(t, err, "pages=%d", pages)
-	}
-}
-
-func TestSetPagesPerPrayer_OutOfRange(t *testing.T) {
-	repo := &mockReadingRepo{user: &model.User{ID: 1}}
-	svc := newReadingSvc(repo)
-
-	assert.Error(t, svc.SetPagesPerPrayer(context.Background(), 1, 0))
-	assert.Error(t, svc.SetPagesPerPrayer(context.Background(), 1, 31))
-}

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"quran-habit-backend/internal/handlers"
-	"quran-habit-backend/internal/models"
-	"quran-habit-backend/internal/services"
+	"github.com/azdaev/quran-habit-bot/backend/internal/handlers"
+	"github.com/azdaev/quran-habit-bot/backend/internal/models"
+	"github.com/azdaev/quran-habit-bot/backend/internal/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
@@ -26,33 +26,54 @@ func init() {
 
 // --- mocks ---
 
-type updateCityCall struct{ userID int64; city string }
-type updateLangCall struct{ userID int64; lang string }
-type updatePagesCall struct{ userID int64; pages int }
-type updateActiveCall struct{ userID int64; active bool }
-type updateLastPageCall struct{ userID int64; page int }
-type updatePrayersCall struct{ userID int64; mask int }
-type updateThemeCall struct{ userID int64; theme string }
+type updateCityCall struct {
+	userID int64
+	city   string
+}
+type updateLangCall struct {
+	userID int64
+	lang   string
+}
+type updatePagesCall struct {
+	userID int64
+	pages  int
+}
+type updateActiveCall struct {
+	userID int64
+	active bool
+}
+type updateLastPageCall struct {
+	userID int64
+	page   int
+}
+type updatePrayersCall struct {
+	userID int64
+	mask   int
+}
+type updateThemeCall struct {
+	userID int64
+	theme  string
+}
 
 type mockUserStore struct {
 	user       *models.User
 	getUserErr error
 
-	updateCityErr    error
-	updateLangErr    error
-	updatePagesErr   error
-	updateActiveErr  error
+	updateCityErr     error
+	updateLangErr     error
+	updatePagesErr    error
+	updateActiveErr   error
 	updateLastPageErr error
-	updatePrayersErr error
-	updateThemeErr   error
+	updatePrayersErr  error
+	updateThemeErr    error
 
-	cityCalls    []updateCityCall
-	langCalls    []updateLangCall
-	pagesCalls   []updatePagesCall
-	activeCalls  []updateActiveCall
+	cityCalls     []updateCityCall
+	langCalls     []updateLangCall
+	pagesCalls    []updatePagesCall
+	activeCalls   []updateActiveCall
 	lastPageCalls []updateLastPageCall
-	prayersCalls []updatePrayersCall
-	themeCalls   []updateThemeCall
+	prayersCalls  []updatePrayersCall
+	themeCalls    []updateThemeCall
 }
 
 func (m *mockUserStore) GetUser(_ context.Context, _ int64) (*models.User, error) {
@@ -139,7 +160,7 @@ func defaultUser() *models.User {
 		ID: 1001, City: "london", LastPage: 100,
 		PagesPerPrayer: 2, Language: "en", IsActive: true,
 		EnabledPrayersMask: models.PrayerMaskMaghrib,
-		CreatedAt: t, UpdatedAt: t, Theme: "auto",
+		CreatedAt:          t, UpdatedAt: t, Theme: "auto",
 	}
 }
 

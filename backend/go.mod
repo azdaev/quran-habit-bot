@@ -1,4 +1,4 @@
-module quran-habit-backend
+module github.com/azdaev/quran-habit-bot/backend
 
 go 1.25.0
 

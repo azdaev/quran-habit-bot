@@ -1,0 +1,19 @@
+# Static file server for the built SvelteKit app, sitting behind the stack's
+# outer Caddy (see ../Caddyfile, which reverse-proxies app. to frontend:3000).
+# Plain HTTP on purpose: TLS terminates at the outer Caddy.
+{
+	admin off
+	auto_https off
+}
+
+:3000 {
+	root * /srv
+	encode gzip
+
+	# svelte.config.js builds with adapter-static `fallback: 'index.html'`, so
+	# routing happens client-side. Without this, any deep link or refresh on a
+	# non-root path 404s. `serve -s` did the same thing before the switch.
+	try_files {path} /index.html
+
+	file_server
+}

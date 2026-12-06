@@ -1,0 +1,20 @@
+# HTTPS via Let's Encrypt (Caddy obtains certs on first request).
+# DOMAIN comes from .env (e.g. example.com → app., api., metrics.).
+# Point DNS A records for these hosts to this server before deploy.
+
+app.{$DOMAIN} {
+	encode gzip
+	reverse_proxy frontend:3000
+}
+
+api.{$DOMAIN} {
+	encode gzip
+	@internal path /internal /internal/*
+	respond @internal "Not found" 404
+	reverse_proxy backend:8080
+}
+
+metrics.{$DOMAIN} {
+	encode gzip
+	reverse_proxy grafana:3000
+}

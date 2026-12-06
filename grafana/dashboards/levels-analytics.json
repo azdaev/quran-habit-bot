@@ -1,0 +1,440 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "title": "📊 Система уровней",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "percentage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 5
+                    },
+                    {
+                      "color": "green",
+                      "value": 10
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 1,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": true,
+          "reducer": ["sum"],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Распределение пользователей по уровням\nWITH level_thresholds AS (\n  SELECT 0 as level_num, 'Начинающий' as level_name, 0 as pages_min, 1 as pages_max\n  UNION ALL SELECT 1, 'Первый шаг', 1, 5\n  UNION ALL SELECT 2, 'Пробующий', 5, 10\n  UNION ALL SELECT 3, 'Новичок', 10, 20\n  UNION ALL SELECT 4, 'Ученик', 20, 40\n  UNION ALL SELECT 5, 'Активный', 40, 80\n  UNION ALL SELECT 6, 'Упорный', 80, 150\n  UNION ALL SELECT 7, 'Стремящийся', 150, 200\n  UNION ALL SELECT 8, 'Целеустремленный', 200, 250\n  UNION ALL SELECT 9, 'Прогрессирующий', 250, 300\n  UNION ALL SELECT 10, 'Преданный', 300, 400\n  UNION ALL SELECT 11, 'Твердый', 400, 500\n  UNION ALL SELECT 12, 'Близкий', 500, 604\n  UNION ALL SELECT 13, 'Завершивший', 604, 9999\n),\nuser_levels AS (\n  SELECT\n    u.id,\n    u.last_page,\n    lt.level_num,\n    lt.level_name\n  FROM users u\n  CROSS JOIN level_thresholds lt\n  WHERE u.last_page >= lt.pages_min\n    AND u.last_page < lt.pages_max\n)\nSELECT\n  level_num as \"Уровень\",\n  level_name as \"Название\",\n  COUNT(*) as \"Пользователей\",\n  ROUND(COUNT(*)::numeric / (SELECT COUNT(*) FROM users) * 100, 1) as \"Процент\"\nFROM user_levels\nGROUP BY level_num, level_name\nORDER BY level_num;",
+          "refId": "A"
+        }
+      ],
+      "title": "Распределение по уровням",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": ["value", "percent"]
+        },
+        "pieType": "donut",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Распределение по уровням (для пирога)\nWITH level_thresholds AS (\n  SELECT 0 as level_num, 'Начинающий' as level_name, 0 as pages_min, 1 as pages_max\n  UNION ALL SELECT 1, 'Первый шаг', 1, 5\n  UNION ALL SELECT 2, 'Пробующий', 5, 10\n  UNION ALL SELECT 3, 'Новичок', 10, 20\n  UNION ALL SELECT 4, 'Ученик', 20, 40\n  UNION ALL SELECT 5, 'Активный', 40, 80\n  UNION ALL SELECT 6, 'Упорный', 80, 150\n  UNION ALL SELECT 7, 'Стремящийся', 150, 200\n  UNION ALL SELECT 8, 'Целеустремленный', 200, 250\n  UNION ALL SELECT 9, 'Прогрессирующий', 250, 300\n  UNION ALL SELECT 10, 'Преданный', 300, 400\n  UNION ALL SELECT 11, 'Твердый', 400, 500\n  UNION ALL SELECT 12, 'Близкий', 500, 604\n  UNION ALL SELECT 13, 'Завершивший', 604, 9999\n),\nuser_levels AS (\n  SELECT\n    u.id,\n    u.last_page,\n    lt.level_num,\n    lt.level_name\n  FROM users u\n  CROSS JOIN level_thresholds lt\n  WHERE u.last_page >= lt.pages_min\n    AND u.last_page < lt.pages_max\n)\nSELECT\n  level_name as \"Уровень\",\n  COUNT(*) as \"Пользователей\"\nFROM user_levels\nGROUP BY level_num, level_name\nORDER BY level_num;",
+          "refId": "A"
+        }
+      ],
+      "title": "Распределение (визуализация)",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 13
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Пользователей на уровне 0 (никогда не читали)\nSELECT COUNT(*) as \"Уровень 0\"\nFROM users\nWHERE last_page = 0;",
+          "refId": "A"
+        }
+      ],
+      "title": "Уровень 0 (Начинающий)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 13
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Средний уровень\nWITH level_thresholds AS (\n  SELECT 0 as level_num, 0 as pages_min, 1 as pages_max\n  UNION ALL SELECT 1, 1, 5\n  UNION ALL SELECT 2, 5, 10\n  UNION ALL SELECT 3, 10, 20\n  UNION ALL SELECT 4, 20, 40\n  UNION ALL SELECT 5, 40, 80\n  UNION ALL SELECT 6, 80, 150\n  UNION ALL SELECT 7, 150, 200\n  UNION ALL SELECT 8, 200, 250\n  UNION ALL SELECT 9, 250, 300\n  UNION ALL SELECT 10, 300, 400\n  UNION ALL SELECT 11, 400, 500\n  UNION ALL SELECT 12, 500, 604\n  UNION ALL SELECT 13, 604, 9999\n),\nuser_levels AS (\n  SELECT\n    u.id,\n    lt.level_num\n  FROM users u\n  CROSS JOIN level_thresholds lt\n  WHERE u.last_page >= lt.pages_min\n    AND u.last_page < lt.pages_max\n)\nSELECT ROUND(AVG(level_num), 1) as \"Средний уровень\"\nFROM user_levels;",
+          "refId": "A"
+        }
+      ],
+      "title": "Средний уровень",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 13
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Завершившие (уровень 13)\nSELECT COUNT(*) as \"Завершивших Коран\"\nFROM users\nWHERE last_page >= 604;",
+          "refId": "A"
+        }
+      ],
+      "title": "Уровень 13 (Завершивший)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "id": 6,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": ["sum"],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Топ 10 пользователей по уровню\nWITH level_thresholds AS (\n  SELECT 0 as level_num, 'Начинающий' as level_name, 0 as pages_min, 1 as pages_max\n  UNION ALL SELECT 1, 'Первый шаг', 1, 5\n  UNION ALL SELECT 2, 'Пробующий', 5, 10\n  UNION ALL SELECT 3, 'Новичок', 10, 20\n  UNION ALL SELECT 4, 'Ученик', 20, 40\n  UNION ALL SELECT 5, 'Активный', 40, 80\n  UNION ALL SELECT 6, 'Упорный', 80, 150\n  UNION ALL SELECT 7, 'Стремящийся', 150, 200\n  UNION ALL SELECT 8, 'Целеустремленный', 200, 250\n  UNION ALL SELECT 9, 'Прогрессирующий', 250, 300\n  UNION ALL SELECT 10, 'Преданный', 300, 400\n  UNION ALL SELECT 11, 'Твердый', 400, 500\n  UNION ALL SELECT 12, 'Близкий', 500, 604\n  UNION ALL SELECT 13, 'Завершивший', 604, 9999\n),\nuser_levels AS (\n  SELECT\n    u.id,\n    u.city,\n    u.last_page,\n    lt.level_num,\n    lt.level_name\n  FROM users u\n  CROSS JOIN level_thresholds lt\n  WHERE u.last_page >= lt.pages_min\n    AND u.last_page < lt.pages_max\n)\nSELECT\n  id as \"User ID\",\n  city as \"Город\",\n  last_page as \"Страниц\",\n  level_num as \"Уровень\",\n  level_name as \"Название\"\nFROM user_levels\nORDER BY level_num DESC, last_page DESC\nLIMIT 20;",
+          "refId": "A"
+        }
+      ],
+      "title": "Топ 20 пользователей",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["levels", "gamification"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "📊 Система уровней",
+  "uid": "levels-analytics",
+  "version": 1
+}

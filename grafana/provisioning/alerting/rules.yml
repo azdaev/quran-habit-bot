@@ -1,0 +1,180 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: prayer-task-alerts
+    folder: Alerts
+    interval: 5m
+    rules:
+      - uid: prayer-tasks-low
+        title: Upcoming prayer reminder coverage low
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: bfbx6u30ck4jkd
+            model:
+              rawSql: |
+                SELECT NOW() AS time,
+                  CASE WHEN COUNT(*) = 0 THEN 1.0 ELSE
+                    COUNT(*) FILTER (WHERE EXISTS (
+                      SELECT 1 FROM prayer_tasks t WHERE t.user_id = u.id
+                        AND t.status = 'pending'
+                        AND t.scheduled_time BETWEEN NOW() - INTERVAL '2 minutes' AND NOW() + INTERVAL '36 hours'
+                    ))::float / COUNT(*) END AS coverage
+                FROM users u
+                WHERE u.is_active AND u.blocked_at IS NULL
+                  AND NULLIF(TRIM(u.city), '') IS NOT NULL AND u.enabled_prayers_mask > 0
+              format: table
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 0.95
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 10m
+        annotations:
+          summary: "Only {{ $values.B }} of eligible users have an upcoming reminder within 36h (expected at least 95%)."
+        labels:
+          severity: critical
+
+      # Per-prayer coverage catches a single dead segment that aggregate
+      # user coverage cannot see. Motivated by the summer-Fajr bug:
+      # east-of-UTC Fajr tasks silently stopped being created for ~6 weeks
+      # (coverage 0.04) while total daily tasks looked perfectly healthy.
+      - uid: prayer-coverage-low
+        title: Prayer coverage anomaly (segment dead)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: bfbx6u30ck4jkd
+            model:
+              rawSql: |
+                WITH enabled AS (
+                  SELECT p.name, u.id
+                  FROM users u CROSS JOIN
+                    (VALUES ('fajr',1),('dhuhr',2),('asr',4),('maghrib',8),('isha',16)) p(name, mask)
+                  WHERE u.is_active AND u.blocked_at IS NULL
+                    AND NULLIF(TRIM(u.city), '') IS NOT NULL
+                    AND (u.enabled_prayers_mask & p.mask) <> 0
+                )
+                SELECT e.name AS prayer,
+                  COUNT(*) FILTER (WHERE EXISTS (
+                    SELECT 1 FROM prayer_tasks t
+                    WHERE t.user_id = e.id AND t.prayer_name = e.name AND t.status = 'pending'
+                      AND t.scheduled_time BETWEEN NOW() - INTERVAL '2 minutes' AND NOW() + INTERVAL '36 hours'
+                  ))::float / COUNT(*) AS coverage
+                FROM enabled e GROUP BY e.name HAVING COUNT(*) >= 50
+              format: table
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 0.5
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 10m
+        annotations:
+          summary: "Prayer '{{ $labels.prayer }}' coverage is {{ $values.B }}: upcoming reminders within 36h reach <50% of eligible users who enabled it. A scheduling segment is silently dead (cf. the summer-Fajr bug)."
+        labels:
+          severity: critical
+
+      - uid: prayer-tasks-zero
+        title: Zero upcoming prayer reminders
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            datasourceUid: bfbx6u30ck4jkd
+            model:
+              rawSql: |
+                SELECT NOW() AS time,
+                  CASE WHEN NOT EXISTS (
+                    SELECT 1 FROM users WHERE is_active AND blocked_at IS NULL
+                      AND NULLIF(TRIM(city), '') IS NOT NULL AND enabled_prayers_mask > 0
+                  ) THEN 1 ELSE COUNT(*) END AS upcoming_tasks
+                FROM prayer_tasks t JOIN users u ON u.id = t.user_id
+                WHERE t.status = 'pending' AND u.is_active AND u.blocked_at IS NULL
+                  AND NULLIF(TRIM(u.city), '') IS NOT NULL
+                  AND t.scheduled_time BETWEEN NOW() - INTERVAL '2 minutes' AND NOW() + INTERVAL '36 hours'
+                  AND (u.enabled_prayers_mask & CASE t.prayer_name
+                    WHEN 'fajr' THEN 1 WHEN 'dhuhr' THEN 2 WHEN 'asr' THEN 4
+                    WHEN 'maghrib' THEN 8 WHEN 'isha' THEN 16 END) <> 0
+              format: table
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 1
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 10m
+        annotations:
+          summary: "ZERO upcoming prayer reminders for eligible users within 36h. Check scheduler and consumer."
+        labels:
+          severity: critical

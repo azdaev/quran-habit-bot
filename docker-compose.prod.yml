@@ -1,0 +1,197 @@
+# Production stack: pull pre-built images from GHCR (see .github/workflows/deploy.yml)
+# On the server: copy this file + Caddyfile + .env (see .env.deploy.example), then compose pull/up.
+#
+# Required env: see .env.deploy.example (DB, tokens, DOCKER_IMAGE_PREFIX, IMAGE_TAG, VITE_API_URL for local builds only).
+
+services:
+  migrate:
+    container_name: quran-habit-migrate
+    image: ${DOCKER_IMAGE_PREFIX}/bot:${IMAGE_TAG}
+    command:
+      [
+        "goose",
+        "-dir",
+        "migrations",
+        "postgres",
+        "postgres://${PG_USER}:${PG_PASSWORD}@db:${PG_PORT}/${PG_DB_NAME}?sslmode=disable",
+        "up",
+      ]
+    environment:
+      - PG_USER=${PG_USER}
+      - PG_PASSWORD=${PG_PASSWORD}
+      - PG_PORT=${PG_PORT}
+      - PG_DB_NAME=${PG_DB_NAME}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - quran-habit-network
+    restart: "no"
+
+  bot:
+    container_name: quran-habit-bot
+    image: ${DOCKER_IMAGE_PREFIX}/bot:${IMAGE_TAG}
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    depends_on:
+      - db
+    environment:
+      - TZ=UTC
+      - API_PORT=8080
+      - BOT_TOKEN=${BOT_TOKEN}
+      - PG_HOST=db
+      - PG_PORT=${PG_PORT}
+      - PG_USER=${PG_USER}
+      - PG_PASSWORD=${PG_PASSWORD}
+      - PG_DB_NAME=${PG_DB_NAME}
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - ADMIN_USER_ID=${ADMIN_USER_ID}
+      - BACKEND_URL=${BACKEND_URL}
+      - MINIAPP_URL=${MINIAPP_URL:-https://app.${DOMAIN}}
+      - RICH_MESSAGES=${RICH_MESSAGES:-1}
+      # Leave empty where the host reaches Telegram directly. Set it only on a host
+      # where Telegram is blocked — there the bot hangs on its first API call
+      # without it, before it logs anything or opens :8080.
+      - HTTPS_PROXY=${HTTPS_PROXY}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - quran-habit-network
+
+  backend:
+    container_name: quran-habit-backend
+    image: ${DOCKER_IMAGE_PREFIX}/backend:${IMAGE_TAG}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - TZ=UTC
+      - BOT_URL=http://bot:8080
+      - PORT=8080
+      - BOT_TOKEN=${BOT_TOKEN}
+      - PG_HOST=db
+      - PG_PORT=${PG_PORT}
+      - PG_USER=${PG_USER}
+      - PG_PASSWORD=${PG_PASSWORD}
+      - PG_DB_NAME=${PG_DB_NAME}
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - REDIS_URL=redis://redis:6379
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - quran-habit-network
+
+  frontend:
+    container_name: quran-habit-frontend
+    image: ${DOCKER_IMAGE_PREFIX}/frontend:${IMAGE_TAG}
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    restart: unless-stopped
+    networks:
+      - quran-habit-network
+
+  caddy:
+    container_name: quran-habit-caddy
+    image: caddy:2-alpine
+    environment:
+      - DOMAIN=${DOMAIN:?set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+      - grafana
+    restart: unless-stopped
+    networks:
+      - quran-habit-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quran-habit-network
+
+  db:
+    container_name: quran-habit-postgres
+    image: postgres:18-alpine
+    environment:
+      - POSTGRES_USER=${PG_USER}
+      - POSTGRES_PASSWORD=${PG_PASSWORD}
+      - POSTGRES_DB=${PG_DB_NAME}
+    volumes:
+      - quran-habit-postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - quran-habit-network
+
+  grafana:
+    container_name: quran-habit-grafana
+    image: grafana/grafana:latest
+    depends_on:
+      - db
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+      - GF_INSTALL_PLUGINS=
+      - PG_USER=${PG_USER}
+      - PG_PASSWORD=${PG_PASSWORD}
+      - PG_DB_NAME=${PG_DB_NAME}
+      - BOT_TOKEN=${BOT_TOKEN}
+      - ALERT_CHAT_ID=${ALERT_CHAT_ID}
+      # Same proxy as the bot (empty in prod); alerts go to Telegram through it.
+      - HTTPS_PROXY=${HTTPS_PROXY}
+      - NO_PROXY=localhost,db
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    restart: unless-stopped
+    networks:
+      - quran-habit-network
+
+volumes:
+  quran-habit-postgres_data:
+  grafana_data:
+  caddy_data:
+  caddy_config:
+  redis_data:
+
+networks:
+  quran-habit-network:
+    driver: bridge

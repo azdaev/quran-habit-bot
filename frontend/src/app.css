@@ -1,0 +1,158 @@
+/* CSS Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Design tokens — mirror of the Paper file "quran habit".
+   Mood: bookish. Plaster and oak for the surfaces, ink for the type,
+   oxblood for the one intense moment, gilt for what the reader has earned. */
+:root[data-theme="light"] {
+    --color-bg: #f6f1e4;
+    --color-surface: #fbf8ef;
+    --color-ink: #211b0f;
+    --color-muted: #8a8272;
+    --color-faint: #b8b2a2;
+    --color-border: rgba(60, 50, 30, 0.16);
+    --color-accent: #7d2a35;
+    --color-gilt: #a8842c;
+    --color-moss: #4a7c59;
+
+    /* Raised surfaces get an inner highlight, the way paper catches light at a fold. */
+    --lift-1: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 3px rgba(40, 30, 10, 0.12);
+    --lift-2: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(40, 30, 10, 0.1), 0 1px 3px rgba(40, 30, 10, 0.08);
+    --lift-accent: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 5px rgba(125, 42, 53, 0.3);
+    --well: inset 0 1px 2px rgba(40, 30, 10, 0.1);
+    --track: rgba(60, 50, 30, 0.07);
+
+    /* Legacy aliases — components not yet on the new tokens keep working. */
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-surface);
+    --bg-tertiary: #ede8da;
+    --text-primary: var(--color-ink);
+    --text-secondary: var(--color-muted);
+    --text-tertiary: var(--color-faint);
+    --accent-primary: var(--color-accent);
+    --accent-success: var(--color-moss);
+    --accent-warning: var(--color-gilt);
+    --accent-danger: #a33a2c;
+    --border-primary: var(--color-border);
+    --border-secondary: rgba(60, 50, 20, 0.06);
+    --shadow-primary: 0 1px 3px rgba(40, 30, 10, 0.1), 0 1px 2px rgba(40, 30, 10, 0.06);
+    --shadow-secondary: 0 4px 16px rgba(40, 30, 10, 0.1);
+}
+
+/* Dark is the same room at night: the palette is re-lit, not inverted.
+   Oxblood and gilt are lifted until they clear 4.5:1 on the dark ground. */
+:root[data-theme="dark"] {
+    --color-bg: #14110a;
+    --color-surface: #1f1b12;
+    --color-ink: #f3eee0;
+    --color-muted: #9c9584;
+    --color-faint: #6e6858;
+    --color-border: rgba(200, 185, 150, 0.18);
+    --color-accent: #c56c78;
+    --color-gilt: #d0ac50;
+    --color-moss: #6fa97e;
+
+    --lift-1: inset 0 1px 0 rgba(255, 250, 235, 0.06), 0 2px 3px rgba(0, 0, 0, 0.4);
+    --lift-2: inset 0 1px 0 rgba(255, 250, 235, 0.07), 0 4px 12px rgba(0, 0, 0, 0.45);
+    --lift-accent: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.5);
+    --well: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    --track: rgba(255, 245, 220, 0.08);
+
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-surface);
+    --bg-tertiary: #2c2820;
+    --text-primary: var(--color-ink);
+    --text-secondary: var(--color-muted);
+    --text-tertiary: var(--color-faint);
+    --accent-primary: var(--color-accent);
+    --accent-success: var(--color-moss);
+    --accent-warning: var(--color-gilt);
+    --accent-danger: #e2726a;
+    --border-primary: var(--color-border);
+    --border-secondary: rgba(255, 240, 200, 0.08);
+    --shadow-primary: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-secondary: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Base Styles */
+html {
+    height: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+main {
+    max-width: 390px;
+    margin: 0 auto;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--bg-primary);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.27;
+    letter-spacing: 0.35px;
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+h3 { font-size: 20px; }
+h4 { font-size: 18px; }
+h5 { font-size: 17px; }
+h6 { font-size: 15px; }
+
+p, span, div {
+    line-height: 1.35;
+}
+
+/* Focus Styles */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+/* Transitions */
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-tertiary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--text-secondary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-primary);
+}
+
+/* Selection Styles */
+::selection {
+    background-color: var(--accent-primary);
+    color: white;
+}

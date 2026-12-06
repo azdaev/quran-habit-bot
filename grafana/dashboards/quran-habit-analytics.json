@@ -1,0 +1,1619 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "title": "📊 Daily Trends (30 days)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto"
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE(read_at) as time, COUNT(DISTINCT user_id) as \"Активных пользователей\" FROM user_confirmed_read WHERE $__timeFilter(read_at) GROUP BY DATE(read_at) ORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "📊 Ежедневная активность (DAU)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 30,
+            "lineWidth": 2
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE(created_at) as time, COUNT(*) as \"Новых пользователей\" FROM users WHERE $__timeFilter(created_at) GROUP BY DATE(created_at) ORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "📈 Новые пользователи в день",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "purple",
+            "mode": "fixed"
+          },
+          "custom": {
+            "fillOpacity": 25,
+            "lineWidth": 2
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE(read_at) as time, SUM(pages_read) as \"Страниц\" FROM user_confirmed_read WHERE $__timeFilter(read_at) GROUP BY DATE(read_at) ORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "📚 Страниц прочитано в день",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE(created_at) as time, SUM(COUNT(*)) OVER (ORDER BY DATE(created_at)) as \"Всего пользователей\" FROM users GROUP BY DATE(created_at) ORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "👥 Рост пользователей (накопительный)",
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "id": 101,
+      "title": "📋 Distributions & KPIs",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 18
+      },
+      "id": 5,
+      "options": {
+        "colorByField": "Стрик",
+        "xField": "Стрик"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH user_streaks AS (SELECT user_id, COUNT(DISTINCT DATE(read_at)) as total_days FROM user_confirmed_read WHERE read_at >= NOW() - INTERVAL '30 days' GROUP BY user_id), streak_buckets AS (SELECT CASE WHEN total_days = 1 THEN '1 день' WHEN total_days BETWEEN 2 AND 7 THEN '2-7 дней' WHEN total_days BETWEEN 8 AND 14 THEN '8-14 дней' WHEN total_days BETWEEN 15 AND 21 THEN '15-21 день' ELSE '22+ дней' END as bucket, total_days FROM user_streaks) SELECT bucket as \"Стрик\", COUNT(*) as \"Пользователей\" FROM streak_buckets GROUP BY bucket ORDER BY MIN(total_days)",
+          "refId": "A"
+        }
+      ],
+      "title": "🔥 Распределение стриков",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 18
+      },
+      "id": 6,
+      "options": {
+        "colorByField": "Страницы",
+        "xField": "Страницы"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT CASE WHEN last_page BETWEEN 5 AND 20 THEN '5-20' WHEN last_page BETWEEN 21 AND 50 THEN '21-50' WHEN last_page BETWEEN 51 AND 100 THEN '51-100' WHEN last_page BETWEEN 101 AND 299 THEN '101-299' WHEN last_page BETWEEN 300 AND 499 THEN '300-499' WHEN last_page BETWEEN 500 AND 603 THEN '500-603' WHEN last_page >= 604 THEN '604 (Хатм)' END as \"Страницы\", COUNT(*) as \"Пользователей\" FROM users WHERE last_page >= 5 GROUP BY 1 ORDER BY MIN(last_page)",
+          "refId": "A"
+        }
+      ],
+      "title": "📖 Прогресс чтения (воронка)",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 18
+      },
+      "id": 7,
+      "options": {
+        "colorByField": "Неактивность",
+        "xField": "Неактивность"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH last_activity AS (SELECT user_id, MAX(DATE(read_at)) as last_read, CURRENT_DATE - MAX(DATE(read_at)) as days_inactive FROM user_confirmed_read GROUP BY user_id) SELECT CASE WHEN days_inactive <= 1 THEN 'Активен (0-1д)' WHEN days_inactive BETWEEN 2 AND 7 THEN '2-7 дней' WHEN days_inactive BETWEEN 8 AND 14 THEN '8-14 дней' WHEN days_inactive BETWEEN 15 AND 30 THEN '15-30 дней' ELSE '30+ дней' END as \"Неактивность\", COUNT(*) as \"Пользователей\" FROM last_activity GROUP BY 1 ORDER BY MIN(days_inactive)",
+          "refId": "A"
+        }
+      ],
+      "title": "⏱ Отток (дней без активности)",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 26
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "values": true,
+          "calcs": [],
+          "fields": "/.*Пользователей.*/"
+        }
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH user_reading_days AS (SELECT user_id, COUNT(DISTINCT DATE(read_at)) as days_read FROM user_confirmed_read WHERE read_at >= NOW() - INTERVAL '30 days' GROUP BY user_id), reading_freq AS (SELECT CASE WHEN days_read >= 25 THEN 'Ежедневно (25-30д)' WHEN days_read >= 15 THEN 'Часто (15-24д)' WHEN days_read >= 7 THEN 'Еженедельно (7-14д)' WHEN days_read >= 1 THEN 'Редко (1-6д)' END as frequency FROM user_reading_days) SELECT frequency as \"Частота\", COUNT(*) as \"Пользователей\" FROM reading_freq WHERE frequency IS NOT NULL GROUP BY frequency",
+          "refId": "A"
+        }
+      ],
+      "title": "📊 Регулярность чтения",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 26
+      },
+      "id": 9,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) as \"Всего\" FROM users",
+          "refId": "A"
+        }
+      ],
+      "title": "👤 Всего пользователей",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 26
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT user_id) as \"DAU\" FROM user_confirmed_read WHERE read_at >= CURRENT_DATE",
+          "refId": "A"
+        }
+      ],
+      "title": "📅 DAU",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 26
+      },
+      "id": 11,
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "targets": [{ "format": "table", "rawSql": "SELECT COUNT(*) as \"Заблокировали\" FROM users WHERE blocked_at IS NOT NULL", "refId": "A" }],
+      "title": "🚫 Заблокировали",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "yellow",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 26
+      },
+      "id": 12,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) as \"Хатм\" FROM users WHERE last_page >= 604",
+          "refId": "A"
+        }
+      ],
+      "title": "🏆 Завершили Коран",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 30
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT user_id) as \"WAU\" FROM user_confirmed_read WHERE read_at >= NOW() - INTERVAL '7 days'",
+          "refId": "A"
+        }
+      ],
+      "title": "📅 WAU",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 30
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT user_id) as \"MAU\" FROM user_confirmed_read WHERE read_at >= NOW() - INTERVAL '30 days'",
+          "refId": "A"
+        }
+      ],
+      "title": "📅 MAU",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 30
+      },
+      "id": 15,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) as \"Новых 7д\" FROM users WHERE created_at >= NOW() - INTERVAL '7 days'",
+          "refId": "A"
+        }
+      ],
+      "title": "👤 Новых за 7 дней",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "cyan",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 30
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT ROUND(AVG(daily_pages)::numeric, 1) as \"Ср. страниц/день\" FROM (SELECT DATE(read_at), SUM(pages_read) as daily_pages FROM user_confirmed_read WHERE read_at >= NOW() - INTERVAL '7 days' GROUP BY DATE(read_at)) t",
+          "refId": "A"
+        }
+      ],
+      "title": "📊 Средн. страниц/день",
+      "type": "stat"
+    },
+    {
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 },
+      "id": 150,
+      "title": "⚖️ New vs Blocked",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "bfbx6u30ck4jkd" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "drawStyle": "bars", "fillOpacity": 30, "lineWidth": 1, "barMaxWidth": 12 }
+        }
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 35 },
+      "id": 151,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [{
+        "format": "time_series",
+        "rawSql": "SELECT d.day as time, d.new_users as \"Новые\", COALESCE(b.blocked_users, 0) as \"Заблокировали\" FROM (SELECT DATE(created_at) AS day, COUNT(*) AS new_users FROM users GROUP BY DATE(created_at)) d LEFT JOIN (SELECT DATE(blocked_at) AS day, COUNT(*) AS blocked_users FROM users WHERE blocked_at >= '2026-04-14' GROUP BY DATE(blocked_at)) b ON d.day = b.day ORDER BY d.day",
+        "refId": "A"
+      }],
+      "title": "📊 Новые vs Заблокировали (по дням)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "bfbx6u30ck4jkd" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0 },
+              { "color": "red", "value": 0 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 35 },
+      "id": 152,
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "targets": [{
+        "format": "table",
+        "rawSql": "SELECT d.day, d.new_users - COALESCE(b.blocked_users, 0) AS \"Δ (New - Blocked)\" FROM (SELECT DATE(created_at) AS day, COUNT(*) AS new_users FROM users GROUP BY DATE(created_at)) d LEFT JOIN (SELECT DATE(blocked_at) AS day, COUNT(*) AS blocked_users FROM users WHERE blocked_at >= '2026-04-14' GROUP BY DATE(blocked_at)) b ON d.day = b.day ORDER BY d.day",
+        "refId": "A"
+      }],
+      "title": "➕ Дельта: Новые − Заблокировали (посл. день)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "bfbx6u30ck4jkd" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "red", "value": 40 }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 35 },
+      "id": 153,
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "value" },
+      "targets": [{
+        "format": "table",
+        "rawSql": "SELECT d.day, ROUND(COALESCE(b.blocked_users, 0)::numeric / NULLIF(d.new_users, 0) * 100, 2) AS \"% Заблокировавших от новых\" FROM (SELECT DATE(created_at) AS day, COUNT(*) AS new_users FROM users GROUP BY DATE(created_at)) d LEFT JOIN (SELECT DATE(blocked_at) AS day, COUNT(*) AS blocked_users FROM users WHERE blocked_at >= '2026-04-14' GROUP BY DATE(blocked_at)) b ON d.day = b.day ORDER BY d.day",
+        "refId": "A"
+      }],
+      "title": "🚫 % Заблокировавших от новых (посл. день)",
+      "type": "stat"
+    },
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 200,
+      "title": "📈 Weekly Trends (Historical)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "barMaxWidth": 20
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 44 },
+      "id": 201,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE_TRUNC('week', read_at)::date AS time, SUM(pages_read) AS \"Страниц\" FROM user_confirmed_read GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "📚 Страниц за неделю",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "barMaxWidth": 20
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 44 },
+      "id": 202,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE_TRUNC('week', read_at)::date AS time, COUNT(DISTINCT user_id) AS \"WAU\" FROM user_confirmed_read GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "👥 WAU по неделям",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "barMaxWidth": 20
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 53 },
+      "id": 203,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE_TRUNC('week', created_at)::date AS time, COUNT(*) AS \"Новых юзеров\" FROM users GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "🆕 Новых юзеров за неделю",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "super-light-purple",
+            "mode": "fixed"
+          },
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto"
+          },
+          "unit": "none",
+          "decimals": 1
+        }
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 53 },
+      "id": 204,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT DATE_TRUNC('week', read_at)::date AS time, ROUND(SUM(pages_read)::numeric / NULLIF(COUNT(DISTINCT user_id), 0), 1) AS \"Страниц/юзер\" FROM user_confirmed_read GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "📊 Интенсивность: страниц на юзера/неделю",
+      "type": "timeseries"
+    },
+    {
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 62 },
+      "id": 300,
+      "title": "💪 Engagement & Health",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "yellow",
+            "mode": "fixed"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "pointSize": 4,
+            "showPoints": "auto"
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100
+        }
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 0, "y": 63 },
+      "id": 301,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "WITH daily AS (SELECT DATE(read_at) AS day, COUNT(DISTINCT user_id) AS dau FROM user_confirmed_read WHERE read_at >= NOW() - INTERVAL '90 days' GROUP BY DATE(read_at)) SELECT d.day AS time, ROUND(d.dau::numeric / NULLIF((SELECT COUNT(DISTINCT user_id) FROM user_confirmed_read WHERE read_at >= d.day - INTERVAL '30 days' AND read_at < d.day + INTERVAL '1 day'), 0) * 100, 1) AS \"DAU/MAU %\" FROM daily d ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "📌 DAU/MAU Stickiness",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 8, "y": 63 },
+      "id": 302,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT snapshot_date AS time, blocked_users AS \"Заблокировали\" FROM daily_snapshots WHERE blocked_users IS NOT NULL AND snapshot_date <> '2026-04-12' ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "🚫 Заблокировали бота (тренд)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "super-light-green",
+            "mode": "fixed"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 63 },
+      "id": 303,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawSql": "SELECT snapshot_date AS time, streak_7plus AS \"Стрик 7+ дней\" FROM daily_snapshots WHERE streak_7plus IS NOT NULL ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "🔥 Юзеров со стриком 7+ дней (тренд)",
+      "type": "timeseries"
+    },
+    {
+      "id": 304,
+      "type": "row",
+      "title": "🚫 Блокировки (детально)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      }
+    },
+    {
+      "id": 305,
+      "type": "stat",
+      "title": "🚫 Заблокировали сегодня",
+      "description": "Пользователи, заблокировавшие бота сегодня (из blocked_at)",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 64
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS \"Сегодня\" FROM users WHERE DATE(blocked_at) = CURRENT_DATE",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 0,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0"
+    },
+    {
+      "id": 306,
+      "type": "stat",
+      "title": "📉 % заблокировавших",
+      "description": "Доля заблокировавших от всех зарегистрированных пользователей",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 64
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT ROUND(100.0 * SUM(CASE WHEN blocked_at IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS \"% блокировок\" FROM users",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0"
+    },
+    {
+      "id": 307,
+      "type": "stat",
+      "title": "⏱ Среднее дней до блокировки",
+      "description": "Сколько дней в среднем проходит от регистрации до блокировки",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 64
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT ROUND(AVG(EXTRACT(EPOCH FROM (blocked_at - created_at)) / 86400), 1) AS \"Дней до блока\"\nFROM users WHERE blocked_at >= '2026-04-14' AND created_at IS NOT NULL",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3
+              },
+              {
+                "color": "green",
+                "value": 7
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 0,
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0"
+    },
+    {
+      "id": 308,
+      "type": "timeseries",
+      "title": "🆕 Новые vs 🚫 Заблокировали — по дням (30 дней)",
+      "description": "Ежедневно: сколько пришло новых и сколько заблокировали бота",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 68
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT DATE(created_at) AS time, COUNT(*) AS \"Новые\" FROM users WHERE $__timeFilter(created_at) GROUP BY DATE(created_at) ORDER BY time",
+          "refId": "A",
+          "legendFormat": "Новые"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT DATE(blocked_at) AS time, COUNT(*) AS \"Заблокировали\" FROM users WHERE $__timeFilter(blocked_at) AND blocked_at >= '2026-04-14' GROUP BY DATE(blocked_at) ORDER BY time",
+          "refId": "B",
+          "legendFormat": "Заблокировали"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto"
+          },
+          "unit": "none",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "10.0.0"
+    },
+    {
+      "id": 309,
+      "type": "timeseries",
+      "title": "📉 % блокировок по дням",
+      "description": "Какой % от новых пользователей дня заблокировал бота в тот же день",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 68
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT\n  n.day AS time,\n  ROUND(100.0 * COALESCE(b.blocked, 0) / NULLIF(n.new_users, 0), 1) AS \"% блокировок\"\nFROM (\n  SELECT DATE(created_at) AS day, COUNT(*) AS new_users\n  FROM users WHERE $__timeFilter(created_at)\n  GROUP BY DATE(created_at)\n) n\nLEFT JOIN (\n  SELECT DATE(blocked_at) AS day, COUNT(*) AS blocked\n  FROM users WHERE $__timeFilter(blocked_at) AND blocked_at >= '2026-04-14'\n  GROUP BY DATE(blocked_at)\n) b ON n.day = b.day\nORDER BY time",
+          "refId": "A",
+          "legendFormat": "% блокировок"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 5,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto"
+          },
+          "unit": "none",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "10.0.0"
+    },
+    {
+      "id": 310,
+      "type": "table",
+      "title": "🆕 Новые vs 🚫 Заблокировали — сводка по дням",
+      "description": "За каждый день: сколько пришло, сколько ушло, дельта и % блокировок от новых",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 77
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT\n  TO_CHAR(d.day, 'DD Mon YYYY') AS \"День\",\n  d.new_users                   AS \"Новые\",\n  COALESCE(b.blocked, 0)        AS \"Заблокировали\",\n  d.new_users - COALESCE(b.blocked, 0) AS \"Дельта\",\n  ROUND(100.0 * COALESCE(b.blocked, 0) / NULLIF(d.new_users, 0), 1) AS \"% блокировок\"\nFROM (\n  SELECT DATE(created_at) AS day, COUNT(*) AS new_users\n  FROM users\n  WHERE $__timeFilter(created_at)\n  GROUP BY DATE(created_at)\n) d\nLEFT JOIN (\n  SELECT DATE(blocked_at) AS day, COUNT(*) AS blocked\n  FROM users\n  WHERE blocked_at >= '2026-04-14'\n    AND $__timeFilter(blocked_at)\n  GROUP BY DATE(blocked_at)\n) b ON d.day = b.day\nORDER BY d.day DESC",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Дельта"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0
+                    },
+                    {
+                      "color": "green",
+                      "value": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "% блокировок"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 30
+                    },
+                    {
+                      "color": "red",
+                      "value": 50
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Заблокировали"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 10
+                    },
+                    {
+                      "color": "red",
+                      "value": 30
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "День",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "10.0.0"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "description": "Дни, возмещённые двойным чтением (када). Ноль после релиза — оффер не доходит до людей.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 87
+      },
+      "id": 311,
+      "options": {
+        "xField": "Неделя"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT date_trunc('week', created_at)::date AS \"Неделя\", COUNT(*) AS \"Возмещений\", COUNT(DISTINCT user_id) AS \"Пользователей\" FROM streak_repairs WHERE created_at >= NOW() - INTERVAL '180 days' GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "🤲 Возмещения стрика / неделю",
+      "type": "barchart"
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 38,
+  "tags": [
+    "quran",
+    "bot",
+    "analytics"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "Quran Habit PostgreSQL",
+          "value": "bfbx6u30ck4jkd"
+        },
+        "hide": 2,
+        "includeAll": false,
+        "name": "DS_POSTGRES",
+        "options": [],
+        "query": "grafana-postgresql-datasource",
+        "refresh": 1,
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Quran Habit Bot - Аналитика",
+  "uid": "quran-habit-v2",
+  "version": 3
+}

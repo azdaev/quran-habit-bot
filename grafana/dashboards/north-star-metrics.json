@@ -1,0 +1,977 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "title": "🎯 NORTH STAR METRICS - Mission: More Quran Reading",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "green",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 2
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Pages Read per Active User (Last 7 Days)\nWITH active_users AS (\n  SELECT COUNT(DISTINCT user_id) as count\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 7\n),\ntotal_pages AS (\n  SELECT SUM(pages_read) as total\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 7\n)\nSELECT \n  ROUND(tp.total::numeric / NULLIF(au.count, 0), 2) as \"Pages per Active User (7d)\"\nFROM total_pages tp, active_users au;",
+          "refId": "A"
+        }
+      ],
+      "title": "📖 Страниц на активного юзера (7д)",
+      "type": "stat",
+      "description": "Среднее количество страниц на активного пользователя за 7 дней. Чем выше - тем лучше вовлечение. Target: 5+"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "green",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Completion Rate (Last 7 Days)\nSELECT \n  ROUND(\n    AVG(pages_read::numeric / NULLIF(pages_received, 0)) * 100,\n    1\n  ) as \"Completion Rate (7d)\"\nFROM user_confirmed_read\nWHERE read_at >= CURRENT_DATE - 7\n  AND pages_received > 0;",
+          "refId": "A"
+        }
+      ],
+      "title": "✅ Процент дочитывания (7д)",
+      "type": "stat",
+      "description": "Сколько % от назначенных страниц пользователь реально прочитал. Показывает не берем ли мы слишком много. Target: 85%+"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3
+              },
+              {
+                "color": "green",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 1
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Active Reading Days per Week\nWITH user_active_days AS (\n  SELECT \n    user_id,\n    COUNT(DISTINCT DATE(read_at)) as active_days\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 7\n  GROUP BY user_id\n)\nSELECT \n  ROUND(AVG(active_days), 1) as \"Avg Active Days per Week\"\nFROM user_active_days;",
+          "refId": "A"
+        }
+      ],
+      "title": "📅 Активных дней в неделю",
+      "type": "stat",
+      "description": "Сколько дней в неделю в среднем читают. Показывает регулярность привычки. Target: 5+ (почти каждый день)"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 15
+              },
+              {
+                "color": "green",
+                "value": 25
+              }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1
+        }
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Stickiness (DAU/MAU)\nWITH dau AS (\n  SELECT COUNT(DISTINCT user_id) as count\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE\n),\nmau AS (\n  SELECT COUNT(DISTINCT user_id) as count\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 30\n)\nSELECT \n  ROUND(dau.count::numeric / NULLIF(mau.count, 0) * 100, 1) as \"Stickiness (DAU/MAU)\"\nFROM dau, mau;",
+          "refId": "A"
+        }
+      ],
+      "title": "🔥 Липкость (DAU/MAU)",
+      "type": "stat",
+      "description": "Какой % от месячных юзеров заходит каждый день. Показывает насколько продукт липкий. Target: 20%+"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 101,
+      "title": "📊 ENGAGEMENT METRICS",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 7
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT user_id) as \"DAU\"\nFROM user_confirmed_read\nWHERE read_at >= CURRENT_DATE;",
+          "refId": "A"
+        }
+      ],
+      "title": "DAU (дневные)",
+      "type": "stat",
+      "description": "Daily Active Users - сколько юзеров читали сегодня"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 7
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT user_id) as \"WAU\"\nFROM user_confirmed_read\nWHERE read_at >= CURRENT_DATE - 7;",
+          "refId": "A"
+        }
+      ],
+      "title": "WAU (недельные)",
+      "type": "stat",
+      "description": "Weekly Active Users - сколько юзеров читали за последние 7 дней"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 7
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT user_id) as \"MAU\"\nFROM user_confirmed_read\nWHERE read_at >= CURRENT_DATE - 30;",
+          "refId": "A"
+        }
+      ],
+      "title": "MAU (месячные)",
+      "type": "stat",
+      "description": "Monthly Active Users - сколько юзеров читали за последние 30 дней"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 7
+      },
+      "id": 8,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "SELECT SUM(pages_read) as \"Total Pages Read (7d)\"\nFROM user_confirmed_read\nWHERE read_at >= CURRENT_DATE - 7;",
+          "refId": "A"
+        }
+      ],
+      "title": "Всего страниц прочитано (7д)",
+      "type": "stat",
+      "description": "Суммарно сколько страниц прочитали все юзеры за неделю"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 1
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 7
+      },
+      "id": 9,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "table",
+          "rawSql": "-- Average Streak Length\nWITH daily_reads AS (\n  SELECT \n    user_id,\n    DATE(read_at) as read_date\n  FROM user_confirmed_read\n  GROUP BY user_id, DATE(read_at)\n),\nstreak_groups AS (\n  SELECT \n    user_id,\n    read_date,\n    read_date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY read_date))::int AS streak_group\n  FROM daily_reads\n),\nstreaks AS (\n  SELECT \n    user_id,\n    COUNT(*) as streak_length\n  FROM streak_groups\n  GROUP BY user_id, streak_group\n)\nSELECT \n  ROUND(AVG(streak_length), 1) as \"Avg Streak Length\"\nFROM streaks;",
+          "refId": "A"
+        }
+      ],
+      "title": "Средняя длина серии",
+      "type": "stat",
+      "description": "Сколько дней подряд в среднем читают пользователи. Показывает силу привычки"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      },
+      "id": 102,
+      "title": "📈 TRENDS - Week over Week",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": ["mean", "last"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "-- Pages per Active User by Week\nWITH weekly_stats AS (\n  SELECT \n    DATE_TRUNC('week', read_at) as week,\n    COUNT(DISTINCT user_id) as active_users,\n    SUM(pages_read) as total_pages\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 90\n  GROUP BY DATE_TRUNC('week', read_at)\n)\nSELECT \n  week as time,\n  ROUND(total_pages::numeric / NULLIF(active_users, 0), 2) as \"Pages per Active User\"\nFROM weekly_stats\nORDER BY week;",
+          "refId": "A"
+        }
+      ],
+      "title": "📖 Страниц на юзера - тренд по неделям",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": ["mean", "last"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "-- Completion Rate by Week\nWITH weekly_completion AS (\n  SELECT \n    DATE_TRUNC('week', read_at) as week,\n    AVG(pages_read::numeric / NULLIF(pages_received, 0)) * 100 as completion_rate\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 90\n    AND pages_received > 0\n  GROUP BY DATE_TRUNC('week', read_at)\n)\nSELECT \n  week as time,\n  ROUND(completion_rate, 1) as \"Completion Rate %\"\nFROM weekly_completion\nORDER BY week;",
+          "refId": "A"
+        }
+      ],
+      "title": "✅ Процент дочитывания - тренд по неделям",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": ["mean", "last"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "-- WAU Trend\nWITH weekly_active AS (\n  SELECT \n    DATE_TRUNC('week', read_at) as week,\n    COUNT(DISTINCT user_id) as wau\n  FROM user_confirmed_read\n  WHERE read_at >= CURRENT_DATE - 90\n  GROUP BY DATE_TRUNC('week', read_at)\n)\nSELECT \n  week as time,\n  wau as \"Weekly Active Users\"\nFROM weekly_active\nORDER BY week;",
+          "refId": "A"
+        }
+      ],
+      "title": "👥 Недельные активные юзеры - тренд",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "bfbx6u30ck4jkd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": ["sum"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "bfbx6u30ck4jkd"
+          },
+          "format": "time_series",
+          "rawSql": "-- Total Pages Read per Week\nSELECT \n  DATE_TRUNC('week', read_at) as time,\n  SUM(pages_read) as \"Total Pages\"\nFROM user_confirmed_read\nWHERE read_at >= CURRENT_DATE - 90\nGROUP BY DATE_TRUNC('week', read_at)\nORDER BY time;",
+          "refId": "A"
+        }
+      ],
+      "title": "📚 Всего страниц - по неделям",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["north-star", "key-metrics"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "🎯 Ключевые метрики - Чтение Корана",
+  "uid": "north-star-metrics",
+  "version": 1
+}

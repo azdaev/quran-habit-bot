@@ -1,0 +1,29 @@
+version: "2"
+
+run:
+  timeout: 10m
+
+linters:
+  # Without default: none, golangci-lint v2 still runs preset linters (including errcheck).
+  default: none
+  enable:
+    - govet
+    - gocyclo
+    - unconvert
+    - nakedret
+    - prealloc
+    - whitespace
+    - misspell
+    - importas
+    - unused
+    - ineffassign
+    - gocritic
+  disable:
+    - errcheck
+    - gosec
+
+# errcheck, gosec — explicitly off (see disable above)
+# gofmt/goimports — not enforced in CI (run `make fmt` locally when needed)
+
+formatters:
+  enable: []

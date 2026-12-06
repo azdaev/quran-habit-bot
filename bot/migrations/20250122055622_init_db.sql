@@ -1,0 +1,12 @@
+-- +goose Up
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT PRIMARY KEY,
+    city TEXT NOT NULL DEFAULT 'Makkah',
+    last_page INTEGER NOT NULL DEFAULT 1,
+    pages_per_prayer INTEGER NOT NULL DEFAULT 2,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- +goose Down
+DROP TABLE IF EXISTS users; 

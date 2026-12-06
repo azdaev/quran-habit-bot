@@ -1,0 +1,11 @@
+[Unit]
+Description=Encrypted Quran Habit PostgreSQL backup to Telegram
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/quran-habit-bot/scripts/backup_prod.py
+UMask=0077
+TimeoutStartSec=5min

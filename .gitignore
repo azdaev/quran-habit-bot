@@ -1,0 +1,60 @@
+# Environment files (содержат секреты)
+.env.bot
+.env.backend
+.env
+
+# Go binaries and build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+go.work.sum
+
+# Frontend dependencies and build
+node_modules/
+dist/
+build/
+.svelte-kit/
+.next/
+coverage/
+coverage.txt
+
+# Logs
+*.log
+logs/
+
+# System files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Ad-hoc ops artifacts (DB backups, one-off backfills)
+backup_*.sql
+backfill_*.sql
+
+# Dark mushaf pages (generated locally, seeded to Telegram — not in git)
+bot/assets/mushaf_pages_dark/
+
+# Claude AI assistant files
+.claude
+
+# Frontend environment (можно коммитить, не содержат секретов)
+# frontend/.env.development
+# frontend/.env.production
+.gstack/
+
+# Database dumps (contain user data)
+*.dump
+dump.sql

@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  bot:
+    container_name: quran-habit-bot
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.bot
+    environment:
+      - TZ=UTC
+      - API_PORT=8080
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  backend:
+    container_name: quran-habit-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env.backend
+    environment:
+      - TZ=UTC
+      - BOT_URL=http://bot:8080
+      - PORT=8080
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db:
+    container_name: quran-habit-postgres
+    image: postgres:15-alpine
+    env_file:
+      - .env.bot
+    environment:
+      - POSTGRES_USER=${PG_USER}
+      - POSTGRES_PASSWORD=${PG_PASSWORD}
+      - POSTGRES_DB=${PG_DB_NAME}
+    volumes:
+      - quran-habit-postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  grafana:
+    container_name: quran-habit-grafana
+    image: grafana/grafana:latest
+    depends_on:
+      - db
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - PG_USER=${PG_USER}
+      - PG_PASSWORD=${PG_PASSWORD}
+      - PG_DB_NAME=${PG_DB_NAME}
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    restart: unless-stopped
+
+volumes:
+  quran-habit-postgres_data:
+  grafana_data:
+  redis_data:

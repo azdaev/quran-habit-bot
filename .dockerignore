@@ -1,0 +1,53 @@
+# The bot and backend images build from the repository root (they share the
+# readingday module), so everything not needed by a Go build is excluded here.
+# frontend/ builds from its own context and keeps frontend/.dockerignore.
+
+# Git
+.git
+.gitignore
+
+# Other services and tooling — not part of a Go build
+frontend/
+grafana/
+scripts/
+.github/
+
+# Mushaf page images. Seed-time input, not a runtime dependency: the bot sends
+# pages by cached Telegram file_id (mushaf_file_ids) and never reads these at
+# runtime. Keeping them out of the build context takes 141MB off every deploy.
+# Re-seed with `./main seed-mushaf` from a checkout, not from the image.
+bot/assets/
+
+# Documentation
+*.md
+
+# Database dumps
+dump.sql
+*.sql.gz
+
+# Environment files
+.env*
+
+# IDE
+.vscode
+.idea
+.claude
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Go build artifacts
+**/*.exe
+**/*.exe~
+**/*.dll
+**/*.so
+**/*.dylib
+bot/main
+backend/main
+
+# Logs
+**/*.log
+
+# Test files
+**/*_test.go

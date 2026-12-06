@@ -3,22 +3,18 @@
 // Usage:
 //
 //	pool := testutil.NewTestDB(t)
-//	// pool is connected to a fresh Postgres 15 container, tables are created,
-//	// and the container will be stopped via t.Cleanup.
+//	// pool is connected to a fresh database with the tables created.
+//	// One Postgres container is shared by all tests in the binary.
 //
 // No environment variables are required — testcontainers-go spins up a container
 // automatically using the local Docker daemon.
 package testutil
 
 import (
-	"context"
 	"testing"
-	"time"
 
+	"github.com/azdaev/quran-habit-bot/readingday/pgtest"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
-	"github.com/testcontainers/testcontainers-go/wait"
 )
 
 const minimalSchema = `
@@ -102,43 +98,5 @@ CREATE TABLE IF NOT EXISTS mushaf_file_ids (
 // The container is terminated and the pool closed via t.Cleanup.
 func NewTestDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	ctx := context.Background()
-
-	pgc, err := postgres.Run(ctx, "postgres:15-alpine",
-		postgres.WithDatabase("quran_test"),
-		postgres.WithUsername("postgres"),
-		postgres.WithPassword("postgres"),
-		testcontainers.WithWaitStrategy(
-			wait.ForLog("database system is ready to accept connections").
-				WithOccurrence(2).
-				WithStartupTimeout(60*time.Second),
-		),
-	)
-	if err != nil {
-		t.Fatalf("testutil.NewTestDB: start container: %v", err)
-	}
-
-	t.Cleanup(func() {
-		if err := pgc.Terminate(context.Background()); err != nil {
-			t.Logf("testutil.NewTestDB: terminate container: %v", err)
-		}
-	})
-
-	dsn, err := pgc.ConnectionString(ctx, "sslmode=disable")
-	if err != nil {
-		t.Fatalf("testutil.NewTestDB: connection string: %v", err)
-	}
-
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("testutil.NewTestDB: connect pool: %v", err)
-	}
-
-	t.Cleanup(pool.Close)
-
-	if _, err := pool.Exec(ctx, minimalSchema); err != nil {
-		t.Fatalf("testutil.NewTestDB: create schema: %v", err)
-	}
-
-	return pool
+	return pgtest.New(t, minimalSchema)
 }

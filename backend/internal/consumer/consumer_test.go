@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/azdaev/quran-habit-bot/readingday/pgtest"
+
 	"github.com/azdaev/quran-habit-bot/backend/internal/models"
 	"github.com/azdaev/quran-habit-bot/backend/internal/prayercache"
 	"github.com/azdaev/quran-habit-bot/backend/internal/services"
@@ -14,9 +16,6 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
-	"github.com/testcontainers/testcontainers-go/wait"
 )
 
 // --- mocks ---
@@ -132,40 +131,8 @@ CREATE TABLE IF NOT EXISTS broadcast_tasks (
 
 func newTestDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	ctx := context.Background()
-
-	pgc, err := postgres.Run(ctx, "postgres:15-alpine",
-		postgres.WithDatabase("consumer_test"),
-		postgres.WithUsername("postgres"),
-		postgres.WithPassword("postgres"),
-		testcontainers.WithWaitStrategy(
-			wait.ForLog("database system is ready to accept connections").
-				WithOccurrence(2).
-				WithStartupTimeout(60*time.Second),
-		),
-	)
-	require.NoError(t, err, "start postgres container")
-	t.Cleanup(func() { _ = pgc.Terminate(context.Background()) })
-
-	dsn, err := pgc.ConnectionString(ctx, "sslmode=disable")
-	require.NoError(t, err)
-
-	pool, err := pgxpool.New(ctx, dsn)
-	require.NoError(t, err)
-	t.Cleanup(pool.Close)
-
-	_, err = pool.Exec(ctx, consumerSchema)
-	require.NoError(t, err, "create schema")
-
-	return pool
+	return pgtest.New(t, consumerSchema)
 }
-
-//  func resetTables(t *testing.T, pool *pgxpool.Pool) {
-//	t.Helper()
-//	_, err := pool.Exec(context.Background(),
-//		`TRUNCATE users, prayer_tasks, broadcast_tasks RESTART IDENTITY CASCADE`)
-//	require.NoError(t, err)
-//  }
 
 func seedUser(t *testing.T, pool *pgxpool.Pool, userID int64) {
 	t.Helper()

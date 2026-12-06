@@ -15,6 +15,7 @@ permissions:
   contents: read
   packages: write
 
+# Checks, image builds and lint all run in parallel; deploy waits for every one.
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -24,44 +25,31 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: "**/go.sum"
 
-      - name: Shared readingday tests
-        working-directory: readingday
-        run: go test ./... -count=1
-
-      - name: Bot tests
-        working-directory: bot
-        run: go test ./... -count=1
-
-      - name: Backend tests
-        working-directory: backend
-        run: go test ./... -count=1
+      # One go test over all three modules, so packages run in parallel.
+      # Integration tests share one Postgres container per package (readingday/pgtest).
+      - name: Go tests
+        run: |
+          go work init ./readingday ./bot ./backend
+          go test -count=1 ./readingday/... ./bot/... ./backend/...
 
   lint:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [readingday, bot, backend]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: "**/go.sum"
 
-      - name: Lint readingday
-        uses: golangci/golangci-lint-action@v7
+      - uses: golangci/golangci-lint-action@v7
         with:
-          working-directory: readingday
-          args: --config=../.golangci.yml --timeout=5m
-
-      - name: Lint bot
-        uses: golangci/golangci-lint-action@v7
-        with:
-          working-directory: bot
-          args: --config=../.golangci.yml --timeout=5m
-
-      - name: Lint backend
-        uses: golangci/golangci-lint-action@v7
-        with:
-          working-directory: backend
+          working-directory: ${{ matrix.module }}
           args: --config=../.golangci.yml --timeout=5m
 
   frontend-check:
@@ -82,8 +70,54 @@ jobs:
           npm run check
           npm test
 
-  build-and-push:
-    needs: [test, lint, frontend-check]
+  # Builds on pull requests too, so a broken Dockerfile fails before merge;
+  # only main pushes the images.
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - image: bot
+            context: .
+            file: bot/Dockerfile
+          - image: backend
+            context: .
+            file: backend/Dockerfile
+          - image: frontend
+            context: ./frontend
+            file: frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image prefix (lowercase for GHCR)
+        run: |
+          echo "IMAGE_PREFIX=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            VITE_API_URL=${{ env.VITE_API_URL }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:latest
+            ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ github.sha }}
+          # One cache scope per image: a shared scope makes each build evict the others.
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    needs: [test, lint, frontend-check, build]
     # Pull requests run the checks only; forks get no secrets.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -95,87 +129,14 @@ jobs:
         run: |
           echo "IMAGE_PREFIX=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build & push bot
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: bot/Dockerfile
-          push: true
-          tags: |
-            ${{ env.IMAGE_PREFIX }}/bot:latest
-            ${{ env.IMAGE_PREFIX }}/bot:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build & push backend
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: backend/Dockerfile
-          push: true
-          tags: |
-            ${{ env.IMAGE_PREFIX }}/backend:latest
-            ${{ env.IMAGE_PREFIX }}/backend:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build & push frontend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          push: true
-          build-args: |
-            VITE_API_URL=${{ env.VITE_API_URL }}
-          tags: |
-            ${{ env.IMAGE_PREFIX }}/frontend:latest
-            ${{ env.IMAGE_PREFIX }}/frontend:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  deploy:
-    needs: [build-and-push]
-    runs-on: ubuntu-latest
-    environment: Prod
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Image prefix (lowercase for GHCR)
-        run: |
-          echo "IMAGE_PREFIX=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
-
-      - name: Ensure deploy directory on VPS
-        uses: appleboy/ssh-action@v1.2.5
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            mkdir -p "${{ env.DEPLOY_PATH }}"
-
-      - name: Copy compose, Caddy and backup service to VPS
+      # scp-action creates the target directory.
+      - name: Copy compose, Caddy, Grafana and backup files to VPS
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: "docker-compose.prod.yml,Caddyfile,scripts/backup_prod.py,scripts/install_backup.sh,scripts/systemd/"
-          target: ${{ env.DEPLOY_PATH }}/
-
-      - name: Copy Grafana provisioning
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "grafana/"
+          source: "docker-compose.prod.yml,Caddyfile,scripts/backup_prod.py,scripts/install_backup.sh,scripts/systemd/,grafana/"
           target: ${{ env.DEPLOY_PATH }}/
 
       - name: Deploy on VPS

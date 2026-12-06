@@ -1,6 +1,7 @@
-# Quran Habit Bot
+# Tilawa
 
-A Telegram bot that helps you read the Quran every day.
+A Telegram bot that helps you read the Quran every day. Formerly Quran Habit Bot.
+Try it: [@quran_habit_bot](https://t.me/quran_habit_bot).
 
 After the prayers you pick, it sends the next page of the mushaf and asks if
 you read it. Start with one page after Maghrib, grow from there. It counts your

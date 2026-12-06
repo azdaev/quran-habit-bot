@@ -37,7 +37,14 @@ To host it yourself, see `docker-compose.prod.yml` and `.env.deploy.example`.
 
 - [@aabbuukkaarr8](https://github.com/aabbuukkaarr8) built broadcasts and the first deploy pipeline.
 
-Want to help? Open an issue or a pull request.
+## Contributing
+
+Pull requests are welcome. Three rules:
+
+- Explain what you changed and why.
+- If the UI or UX changes, add screenshots.
+- Keep it small. We don't merge rewrites of the whole project, even fast ones:
+  too risky for a bot people use every day. Split big ideas into steps.
 
 ## License
 

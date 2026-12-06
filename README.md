@@ -33,6 +33,12 @@ Then send `/start` to your bot.
 Prayer times come from [Aladhan](https://aladhan.com/prayer-times-api).
 To host it yourself, see `docker-compose.prod.yml` and `.env.deploy.example`.
 
+## Thanks
+
+- [@aabbuukkaarr8](https://github.com/aabbuukkaarr8) built broadcasts and the first deploy pipeline.
+
+Want to help? Open an issue or a pull request.
+
 ## License
 
 Code is [MIT](LICENSE). The mushaf page images are not ours to license, so

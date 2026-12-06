@@ -14,7 +14,7 @@ import (
 
 func sign(t *testing.T, v url.Values, token string) string {
 	t.Helper()
-	var pairs []string
+	pairs := make([]string, 0, len(v))
 	for k := range v {
 		pairs = append(pairs, k+"="+v.Get(k))
 	}

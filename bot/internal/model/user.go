@@ -67,14 +67,6 @@ func (u *User) GetEnabledPrayers() []PrayerName {
 	return enabled
 }
 
-// SetEnabledPrayers sets the enabled prayers from a slice of prayer names
-func (u *User) SetEnabledPrayers(prayers []PrayerName) {
-	u.EnabledPrayersMask = 0
-	for _, prayer := range prayers {
-		u.EnabledPrayersMask |= prayerNameToBitMask(prayer)
-	}
-}
-
 // prayerNameToBitMask converts a prayer name to its bit mask
 func prayerNameToBitMask(prayer PrayerName) int {
 	switch prayer {
@@ -91,36 +83,4 @@ func prayerNameToBitMask(prayer PrayerName) int {
 	default:
 		return 0
 	}
-}
-
-// PrayerNamesFromMask returns prayer names from a bit mask
-func PrayerNamesFromMask(mask int) []PrayerName {
-	var prayers []PrayerName
-
-	if mask&PrayerMaskFajr != 0 {
-		prayers = append(prayers, PrayerFajr)
-	}
-	if mask&PrayerMaskDhuhr != 0 {
-		prayers = append(prayers, PrayerDhuhr)
-	}
-	if mask&PrayerMaskAsr != 0 {
-		prayers = append(prayers, PrayerAsr)
-	}
-	if mask&PrayerMaskMaghrib != 0 {
-		prayers = append(prayers, PrayerMaghrib)
-	}
-	if mask&PrayerMaskIsha != 0 {
-		prayers = append(prayers, PrayerIsha)
-	}
-
-	return prayers
-}
-
-// PrayerNamesToMask converts prayer names to a bit mask
-func PrayerNamesToMask(prayers []PrayerName) int {
-	mask := 0
-	for _, prayer := range prayers {
-		mask |= prayerNameToBitMask(prayer)
-	}
-	return mask
 }

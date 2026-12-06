@@ -1,11 +1,10 @@
 package middleware
 
 import (
-	"log"
 	"net/http"
 	"strings"
 
-	"quran-habit-backend/pkg/telegram"
+	"github.com/azdaev/quran-habit-bot/backend/pkg/telegram"
 
 	"github.com/gin-gonic/gin"
 )
@@ -13,12 +12,8 @@ import (
 // TelegramAuth creates a middleware for Telegram Web App authentication
 func TelegramAuth(botToken string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// Log incoming request for debugging
-		log.Printf("[TelegramAuth] %s %s from %s", c.Request.Method, c.Request.URL.Path, c.ClientIP())
-
 		// Skip authentication for OPTIONS requests (CORS preflight)
 		if c.Request.Method == "OPTIONS" {
-			log.Printf("[TelegramAuth] Skipping auth for OPTIONS request")
 			c.Next()
 			return
 		}
@@ -26,7 +21,6 @@ func TelegramAuth(botToken string) gin.HandlerFunc {
 		// Get Authorization header
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
-			log.Printf("[TelegramAuth] Missing Authorization header")
 			c.JSON(http.StatusUnauthorized, gin.H{
 				"error": "Authorization header is required",
 			})
@@ -50,7 +44,6 @@ func TelegramAuth(botToken string) gin.HandlerFunc {
 		// Validate init data
 		webAppData, err := telegram.ValidateInitData(initData, botToken)
 		if err != nil {
-			log.Printf("[TelegramAuth] Validation failed: %v", err)
 			c.JSON(http.StatusUnauthorized, gin.H{
 				"error": "Invalid Telegram authentication: " + err.Error(),
 			})
@@ -62,7 +55,6 @@ func TelegramAuth(botToken string) gin.HandlerFunc {
 		c.Set("userID", webAppData.User.ID)
 		c.Set("telegramUser", webAppData.User)
 
-		log.Printf("[TelegramAuth] Authenticated user ID: %d", webAppData.User.ID)
 		c.Next()
 	}
 }

@@ -11,8 +11,6 @@ import (
 type UserRepository interface {
 	GetUserByID(ctx context.Context, id int64) (*model.User, error)
 	UpdateUserLastPage(ctx context.Context, id int64, lastPage int) error
-	UpdateUserPagesPerPrayer(ctx context.Context, id int64, pagesPerPrayer int) error
-	IncrementLastPage(ctx context.Context, id int64) error
 	IncrementLastPageBy(ctx context.Context, id int64, n int) (newLastPage int, khatmCompleted bool, err error)
 	TrackReading(ctx context.Context, userID int64, pagesReceived int, pagesRead int) error
 	GetTotalPagesRead(ctx context.Context, userID int64) (int, error)
@@ -55,20 +53,6 @@ func (s *Service) ValidatePagesPerPrayer(pages int) error {
 	return nil
 }
 
-func (s *Service) SetCurrentPage(ctx context.Context, userID int64, page int) error {
-	if err := s.ValidatePageNumber(page); err != nil {
-		return err
-	}
-	return s.userRepo.UpdateUserLastPage(ctx, userID, page)
-}
-
-func (s *Service) SetPagesPerPrayer(ctx context.Context, userID int64, pages int) error {
-	if err := s.ValidatePagesPerPrayer(pages); err != nil {
-		return err
-	}
-	return s.userRepo.UpdateUserPagesPerPrayer(ctx, userID, pages)
-}
-
 func (s *Service) GetPagesToRead(user *model.User) []int {
 	var pages []int
 	endPage := min(user.LastPage+user.PagesPerPrayer-1, TotalQuranPages)
@@ -76,23 +60,6 @@ func (s *Service) GetPagesToRead(user *model.User) []int {
 		pages = append(pages, i)
 	}
 	return pages
-}
-
-func (s *Service) CalculateDaysToComplete(user *model.User) int {
-	if user.PagesPerPrayer == 0 {
-		return 0
-	}
-
-	remainingPages := TotalQuranPages - user.LastPage + 1
-	daysToComplete := int(float64(remainingPages) / (float64(user.PagesPerPrayer) * PrayersPerDay))
-	if daysToComplete < 1 {
-		daysToComplete = 1
-	}
-	return daysToComplete
-}
-
-func (s *Service) GetRemainingPages(user *model.User) int {
-	return TotalQuranPages - user.LastPage + 1
 }
 
 // CircleEnd describes what a confirmed reading did to the user's pass through

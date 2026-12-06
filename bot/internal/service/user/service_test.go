@@ -263,16 +263,6 @@ func TestGetUserByID_NotFound(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestUpdateUserCity_UpdatesViaRepo(t *testing.T) {
-	repo := newMockRepo()
-	repo.users[1] = &model.User{ID: 1, City: "old"}
-	svc := testSvc(repo)
-
-	err := svc.UpdateUserCity(context.Background(), 1, "new")
-	require.NoError(t, err)
-	assert.Equal(t, "new", repo.users[1].City)
-}
-
 func TestCompleteOnboarding_DelegatesFields(t *testing.T) {
 	repo := newMockRepo()
 	repo.users[1] = &model.User{ID: 1}

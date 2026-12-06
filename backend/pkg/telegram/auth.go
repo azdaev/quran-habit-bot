@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
@@ -67,8 +68,7 @@ func ValidateInitData(initData, botToken string) (*WebAppData, error) {
 	expectedHash.Write([]byte(dataCheckString))
 	expectedHashHex := hex.EncodeToString(expectedHash.Sum(nil))
 
-	// Compare hashes
-	if hash != expectedHashHex {
+	if !hmac.Equal([]byte(hash), []byte(expectedHashHex)) {
 		return nil, errors.New("invalid hash")
 	}
 
@@ -93,39 +93,18 @@ func ValidateInitData(initData, botToken string) (*WebAppData, error) {
 		return nil, errors.New("user data is missing")
 	}
 
-	// Simple user parsing (in production, use JSON unmarshaling)
-	userID, err := extractUserID(userStr)
-	if err != nil {
-		return nil, fmt.Errorf("failed to extract user ID: %w", err)
+	var user TelegramUser
+	if err := json.Unmarshal([]byte(userStr), &user); err != nil {
+		return nil, fmt.Errorf("invalid user data: %w", err)
+	}
+	if user.ID == 0 {
+		return nil, errors.New("user ID is missing")
 	}
 
 	return &WebAppData{
-		User: TelegramUser{
-			ID: userID,
-		},
+		User:     user,
 		AuthDate: authDate,
 		Hash:     hash,
 		QueryID:  values.Get("query_id"),
 	}, nil
-}
-
-// extractUserID extracts user ID from JSON-like user string
-func extractUserID(userStr string) (int64, error) {
-	// Simple extraction - find "id":number pattern
-	start := strings.Index(userStr, `"id":`)
-	if start == -1 {
-		return 0, errors.New("user ID not found")
-	}
-
-	start += 5 // Skip `"id":`
-	end := start
-	for end < len(userStr) && (userStr[end] >= '0' && userStr[end] <= '9') {
-		end++
-	}
-
-	if end == start {
-		return 0, errors.New("invalid user ID format")
-	}
-
-	return strconv.ParseInt(userStr[start:end], 10, 64)
 }

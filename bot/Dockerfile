@@ -1,7 +1,7 @@
 # Build context is the REPOSITORY ROOT, not bot/. The bot module has a
 # `replace` onto the shared readingday module, which lives outside bot/ — with a
 # context scoped to bot/ that path is unreachable and `go mod download` fails.
-# Keep docker-compose, GH Actions and Coolify pointed at the root.
+# Keep docker-compose and GH Actions pointed at the root.
 #
 #   docker build -f bot/Dockerfile .
 

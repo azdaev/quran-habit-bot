@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"quran-habit-backend/internal/handlers"
+	"github.com/azdaev/quran-habit-bot/backend/internal/handlers"
 )
 
 // The WebApp reads these field names and this date format directly. Renaming a

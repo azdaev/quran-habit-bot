@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"quran-habit-backend/internal/services"
+	"github.com/azdaev/quran-habit-bot/backend/internal/services"
 
 	"github.com/gin-gonic/gin"
 )

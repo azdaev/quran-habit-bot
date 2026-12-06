@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"quran-habit-backend/internal/middleware"
-	"quran-habit-backend/internal/services"
+	"github.com/azdaev/quran-habit-bot/backend/internal/middleware"
+	"github.com/azdaev/quran-habit-bot/backend/internal/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -55,7 +55,6 @@ func New(db *pgxpool.Pool, botToken string, geocodingService services.Geocoder, 
 func corsMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
 		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
 		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE, PATCH")
 

@@ -63,23 +63,3 @@ func (s *Service) PluralPageAccusative(language string, count int) string {
 	}
 	return s.PluralPage(language, count)
 }
-
-func (s *Service) FormatMessageWithPlurals(language, key string, remainingPages, daysToComplete int) string {
-	lang := Language(language)
-	var messageTemplate string
-
-	if msg, ok := LocaleMessages[lang][key]; ok {
-		messageTemplate = msg
-	} else {
-		// Fallback to English
-		messageTemplate = LocaleMessages[English][key]
-	}
-
-	// For Russian users, use the correct plural forms
-	if language == "ru" {
-		return FormatMessageWithRussianPlurals(messageTemplate, remainingPages, daysToComplete)
-	}
-
-	// For non-Russian users, use standard formatting
-	return fmt.Sprintf(messageTemplate, remainingPages, daysToComplete)
-}

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"quran-habit-backend/internal/handlers"
-	"quran-habit-backend/internal/services"
+	"github.com/azdaev/quran-habit-bot/backend/internal/handlers"
+	"github.com/azdaev/quran-habit-bot/backend/internal/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"

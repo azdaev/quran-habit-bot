@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"quran-habit-backend/internal/models"
-	"quran-habit-backend/internal/prayercache"
-	"quran-habit-backend/internal/prayerschedule"
-	"quran-habit-backend/internal/services"
+	"github.com/azdaev/quran-habit-bot/backend/internal/models"
+	"github.com/azdaev/quran-habit-bot/backend/internal/prayercache"
+	"github.com/azdaev/quran-habit-bot/backend/internal/prayerschedule"
+	"github.com/azdaev/quran-habit-bot/backend/internal/services"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

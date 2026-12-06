@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/azdaev/quran-habit-bot/backend/internal/models"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"quran-habit-backend/internal/models"
 )
 
 // Store owns prayer task queue state transitions.

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"quran-habit-backend/internal/models"
+	"github.com/azdaev/quran-habit-bot/backend/internal/models"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
